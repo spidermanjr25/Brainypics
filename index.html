@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by PhotoboothPro tools/make_cloud_page.py from assets/guestweb/index.html: change it there, not here. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your photos</title>
+<!-- Brainy Pics guest page (0.17.0; Cloud mode 0.17.1). One file, system fonts only.
+     Local: served by pbooth/guestserver.py, which puts the start data in place of the BOOT marker.
+     Cloud: tools/make_cloud_page.py copies this file to the brainypics repo (GitHub Pages) with the CLOUD
+     marker set; the page then reads config.json (the Apps Script link) and the link's ?e=&n=&k=. -->
+<style>
+:root{
+  --accent:#1A1814; --on-accent:#FFFFFF; --bg:#FBF8F3; --card:#FFFFFF; --text:#2A2118; --muted:#7A6E62;
+  --soft:#EFE8DC; --chip-border:#E6DCCB; --shadow:0 2px 10px rgba(60,40,20,.10);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Thai",Inter,system-ui,sans-serif;
+  --serif:Georgia,"Times New Roman","Noto Serif","Noto Serif Thai",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.4 var(--sans)}
+body{min-height:100vh;overflow-x:hidden}
+.wrap{position:relative;max-width:640px;margin:0 auto;padding:0 16px 120px;min-height:100vh}
+.deco{position:absolute;pointer-events:none;z-index:0}
+.deco img{display:block;width:100%;height:auto}
+.deco.tl{top:0;left:0;width:min(38vw,190px)}
+.deco.tr{top:0;right:0;width:min(38vw,190px);transform:scaleX(-1)}
+.deco.bl{bottom:0;left:0;width:min(38vw,190px);transform:scaleY(-1)}
+.deco.br{bottom:0;right:0;width:min(38vw,190px);transform:scale(-1,-1)}
+.deco.top{top:0;left:50%;transform:translateX(-50%);width:min(70vw,420px)}
+.deco.bottom{bottom:0;left:50%;transform:translateX(-50%);width:min(70vw,420px)}
+header{position:relative;z-index:1;text-align:center;padding:48px 8px 20px}
+h1{font:700 clamp(30px,9vw,44px)/1.1 var(--serif);margin:0;letter-spacing:.2px;color:var(--text)}
+.date{margin-top:8px;color:var(--muted);letter-spacing:.32em;font-size:15px}
+main{position:relative;z-index:1}
+.tabs{display:flex;background:var(--soft);border-radius:18px;padding:4px;margin:6px 0 14px}
+.tabs button{flex:1;border:0;background:transparent;font:600 16px var(--sans);color:var(--muted);padding:11px 6px;border-radius:14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--chip-border);background:var(--card);color:var(--text);font:600 14px var(--sans);padding:7px 11px;border-radius:999px;cursor:pointer}
+.chip small{font-weight:500;color:var(--muted);margin-left:2px;font-size:12px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip[aria-pressed=true] small{color:var(--on-accent);opacity:.8}
+.chip:disabled{opacity:.45}
+.meta{color:var(--muted);font-size:14px;margin:4px 2px 10px}
+.grid{display:flex;gap:10px;align-items:flex-start}
+.grid .col{flex:1;min-width:0}
+.tile{break-inside:avoid;margin:0 0 10px;position:relative;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);cursor:pointer;display:block}
+.tile img{display:block;width:100%;height:auto;min-height:60px;background:var(--soft)}
+.tile .badge{position:absolute;top:8px;left:8px;background:rgba(30,24,18,.72);color:#fff;font:600 12px var(--sans);padding:4px 9px;border-radius:999px}
+.tile .dl{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tile .play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}
+.tile.video img{aspect-ratio:4/3;object-fit:cover;object-position:50% 20%;filter:saturate(.85) brightness(.92)}
+.allbtn{cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(608px,calc(100% - 32px));z-index:5;
+  display:block;text-align:center;text-decoration:none;background:var(--accent);color:var(--on-accent);font:700 18px var(--sans);padding:16px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px 18px;text-align:center;margin:10px 0}
+.card h2{margin:0 0 6px;font-size:19px}
+.card p{margin:0;color:var(--muted)}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--accent);margin:4px auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ph{break-inside:avoid;margin:0 0 10px;border-radius:16px;background:linear-gradient(100deg,var(--soft) 30%,#fff 50%,var(--soft) 70%);background-size:300% 100%;animation:sh 1.6s ease-in-out infinite}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+.allbtn[hidden]{display:none}
+.viewer{position:fixed;inset:0;z-index:20;background:rgba(14,11,8,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:58px 14px 18px}
+.viewer.open{display:flex}
+.viewer .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.viewer img,.viewer video{max-width:100%;max-height:100%;border-radius:10px;background:#000}
+.viewer iframe{width:100%;height:100%;max-width:720px;border:0;border-radius:10px;background:#000}
+.viewer .close{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:44px;cursor:pointer}
+.viewer .vlabel{position:absolute;top:max(18px,env(safe-area-inset-top));left:18px;color:#fff;font-weight:600}
+.viewer .big{margin-top:14px;width:min(520px,100%);text-align:center;text-decoration:none;background:var(--accent);color:var(--on-accent);font:700 18px var(--sans);padding:15px;border-radius:18px}
+.viewer .hint{color:#d9cfc2;font-size:13px;margin-top:10px;text-align:center}
+.foot{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:13px;margin:26px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div id="decos"></div>
+  <header><h1 id="title">Your photos</h1><div class="date" id="date"></div></header>
+  <main id="main"><div class="card"><div class="spin"></div><p>Loading…</p></div></main>
+  <p class="foot">Photos by Brainy Pics</p>
+</div>
+<a class="allbtn" id="allbtn" hidden></a>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true">
+  <div class="vlabel" id="vlabel"></div>
+  <button class="close" id="vclose" aria-label="Close">&times;</button>
+  <div class="stage" id="vstage"></div>
+  <a class="big" id="vdl" href="#">Download</a>
+  <div class="hint" id="vhint"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var BOOT = /*BOOT*/null;
+// 0.17.1 Cloud mode: the GitHub Pages copy sets CLOUD (tools/make_cloud_page.py); the start data then comes
+// from the link (?e=<event>&n=<number>&k=<code>; no n = event gallery) and the Apps Script lists the files
+var CLOUD = {};
+if (!BOOT && CLOUD) {
+  var q = new URLSearchParams(location.search);
+  var qe = q.get("e") || "", qn = q.get("n") || "", qk = q.get("k") || "";
+  if (/^[0-9a-f]{8}$/.test(qe) && qk) BOOT = qn ? {mode: "s", eid: qe, n: parseInt(qn, 10), k: qk} : {mode: "g", eid: qe, k: qk};
+}
+if (!BOOT) { BOOT = {mode: "none"}; }
+var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var state = {tab: BOOT.mode === "g" ? "gallery" : "mine", filter: "all", data: null, gallery: null, sig: "", gsig: ""};
+var $ = function(id){ return document.getElementById(id); };
+var DL_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
+var PLAY_ICON = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#1A1814"/></svg>';
+var KINDS = [["all","All"],["template","Templates"],["photo","Photos"],["video","Videos"]];
+
+function esc(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function hexRgb(h){ var n = parseInt(h.slice(1), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+function mix(a, b, t){ return "rgb(" + a.map(function(v,i){ return Math.round(v*(1-t) + b[i]*t); }).join(",") + ")"; }
+
+function applyLook(look){
+  if (!look) return;
+  var r = document.documentElement.style;
+  if (look.accent) {
+    var c = hexRgb(look.accent);
+    var lum = (0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]) / 255;
+    r.setProperty("--accent", look.accent);
+    r.setProperty("--on-accent", lum > 0.62 ? "#1A1814" : "#FFFFFF");
+    r.setProperty("--bg", mix([255,255,255], c, 0.06));
+    r.setProperty("--soft", mix([255,255,255], c, 0.16));
+    r.setProperty("--chip-border", mix([255,255,255], c, 0.28));
+  }
+  if (look.title) { $("title").textContent = look.title; document.title = look.title; }
+  $("date").textContent = look.date || "";
+  if (!look.pictures) return;          // Cloud sends the pictures only once (the first answer)
+  var d = $("decos"); d.innerHTML = "";
+  (look.pictures || []).forEach(function(p){
+    var cls = {top_corners: ["tl","tr"], bottom_corners: ["bl","br"], top: ["top"], bottom: ["bottom"]}[p.place] || ["tl","tr"];
+    cls.forEach(function(k){ d.insertAdjacentHTML("beforeend", '<div class="deco ' + k + '"><img alt="" src="' + esc(p.url) + '"></div>'); });
+  });
+  if ((look.pictures || []).length) $("wrap").querySelector("header").style.paddingTop = "min(30vw,150px)";
+}
+
+function message(title, text, spin){
+  $("main").innerHTML = '<div class="card">' + (spin ? '<div class="spin"></div>' : '') + '<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
+  $("allbtn").hidden = true;
+}
+
+function api(url){
+  if (CLOUD) return cloudApi(url);
+  return fetch(url, {cache: "no-store"}).then(function(r){ return r.json().then(function(j){ j._status = r.status; return j; }); });
+}
+
+// ---- 0.17.1 Cloud: Apps Script calls (fetch; JSONP if the browser blocks it), picture sizes, retries ----
+var scriptUrl = null, useJsonp = false, lookAsked = false;
+function scriptBase(){
+  if (scriptUrl) return Promise.resolve(scriptUrl);
+  if (CLOUD.script) { scriptUrl = CLOUD.script; return Promise.resolve(scriptUrl); }
+  return fetch("config.json", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(c){
+    if (!c || !c.script) throw new Error("no script link in config.json");
+    scriptUrl = c.script; return scriptUrl;
+  });
+}
+function jsonp(url){
+  return new Promise(function(ok, fail){
+    var name = "bp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    var s = document.createElement("script"), done = false;
+    var t = setTimeout(function(){ finish(); fail(new Error("timeout")); }, 25000);
+    function finish(){ done = true; clearTimeout(t); try { delete window[name]; } catch(e){ window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[name] = function(j){ if (done) return; finish(); ok(j); };
+    s.onerror = function(){ if (done) return; finish(); fail(new Error("script error")); };
+    s.src = url + "&cb=" + name;
+    document.head.appendChild(s);
+  });
+}
+function cloudApi(path){
+  // path = "s" or "g" query built by the callers below (same answers as the Local server)
+  return scriptBase().then(function(base){
+    var url = base + (base.indexOf("?") < 0 ? "?" : "&") + path + (lookAsked ? "" : "&look=1") + "&t=" + Date.now();
+    var p = useJsonp ? jsonp(url) : fetch(url, {cache: "no-store", redirect: "follow"}).then(function(r){ return r.json(); })
+      .catch(function(){ useJsonp = true; return jsonp(url); });
+    return p.then(function(j){ j._status = j.status || 200; if (j.look && j.look.pictures) lookAsked = true; return j; });
+  });
+}
+function sessionPath(){ return CLOUD ? "a=s&e=" + BOOT.eid + "&n=" + BOOT.n + "&k=" + encodeURIComponent(BOOT.k)
+                                     : "/api/s/" + BOOT.eid + "/" + BOOT.n + "?k=" + encodeURIComponent(BOOT.k); }
+function galleryPath(key){ return CLOUD ? "a=g&e=" + BOOT.eid + "&k=" + encodeURIComponent(key)
+                                        : "/api/g/" + BOOT.eid + "?k=" + encodeURIComponent(key); }
+var ratios = {};
+function measure(items){
+  // Drive does not tell the picture shape: load each thumbnail once (cached by file id) before the masonry
+  var todo = (items || []).filter(function(it){ return !it.ratio && !(it.id in ratios); });
+  var all = todo.map(function(it){
+    return new Promise(function(ok){
+      var im = new Image(), t = setTimeout(function(){ ok(); }, 6000);
+      im.onload = function(){ clearTimeout(t); if (im.naturalWidth) ratios[it.id] = im.naturalHeight / im.naturalWidth; ok(); };
+      im.onerror = function(){ clearTimeout(t); ok(); };
+      im.src = it.thumb;
+    });
+  });
+  return Promise.all(all).then(function(){
+    (items || []).forEach(function(it){ if (!it.ratio) it.ratio = it.kind === "video" ? 0.75 : (ratios[it.id] || 1.4); });
+  });
+}
+function show(items){ if (!CLOUD) { render(); return; } measure(items).then(render); }
+window.bpRetry = function(img){
+  // a brand-new Drive file may need a moment before its thumbnail exists: try again a few times
+  var n = +(img.getAttribute("data-r") || 0);
+  if (n >= 8) return;
+  img.setAttribute("data-r", n + 1);
+  setTimeout(function(){ img.src = img.src.replace(/&r=\d+$/, "") + "&r=" + (n + 1); }, 4000);
+};
+
+function timeText(t){ if (!t) return ""; try { return new Date(t*1000).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); } catch(e){ return ""; } }
+
+function counts(items){ var c = {all: items.length, template: 0, photo: 0, video: 0}; items.forEach(function(it){ c[it.kind]++; }); return c; }
+
+function tileHtml(it, idx, withNumber){
+  var label = (withNumber ? it.n.toString().padStart(4, "0") + " · " : "") + it.label;
+  return '<div class="tile ' + it.kind + '" data-i="' + idx + '"><img loading="lazy" alt="' + esc(it.label) + '" src="' + esc(it.thumb) + '"' +
+    (CLOUD ? ' referrerpolicy="no-referrer" onerror="bpRetry(this)"' : '') + '>' +
+    '<span class="badge">' + esc(label) + '</span>' +
+    (it.kind === "video" ? '<span class="play">' + PLAY_ICON + '</span>' : '') +
+    '<a class="dl" href="' + esc(it.dl) + '" download aria-label="Download ' + esc(it.label) + '">' + DL_ICON + '</a></div>';
+}
+
+var shown = [];
+function render(){
+  var mine = state.data && state.data.session;
+  var isGallery = state.tab === "gallery";
+  var hasTabs = BOOT.mode === "s" && state.data && state.data.gallery;
+  var items, meta = "";
+  if (isGallery) {
+    if (!state.gallery) { message("Loading the event gallery…", "", true); renderTabsOnly(hasTabs); return; }
+    items = []; (state.gallery.sessions || []).forEach(function(s){ items = items.concat(s.items); });
+  } else {
+    items = mine ? mine.items : [];
+    meta = mine ? "Session " + mine.number + (mine.time ? " · " + timeText(mine.time) : "") : "";
+  }
+  var c = counts(items);
+  if (state.filter !== "all" && !c[state.filter]) state.filter = "all";
+  shown = items.filter(function(it){ return state.filter === "all" || it.kind === state.filter; });
+  var h = tabsHtml(hasTabs);
+  if (!items.length) {
+    h += isGallery ? '<div class="card"><h2>No photos yet</h2><p>The first photos of the event will appear here.</p></div>'
+      : '<div class="card"><div class="spin"></div><h2>Preparing your photos…</h2><p>They will appear here in a moment. Keep this page open.</p></div>' +
+        '<div class="grid"><div class="col"><div class="ph" style="height:340px"></div></div><div class="col"><div class="ph" style="height:160px"></div><div class="ph" style="height:160px"></div></div></div>';
+    $("main").innerHTML = h; bindTabs(); $("allbtn").hidden = true; return;
+  }
+  h += '<div class="chips">' + KINDS.map(function(k){
+    return '<button class="chip" data-f="' + k[0] + '" aria-pressed="' + (state.filter === k[0]) + '"' + (c[k[0]] ? '' : ' disabled') + '>' + k[1] + ' <small>' + c[k[0]] + '</small></button>';
+  }).join("") + '</div>';
+  if (meta) h += '<div class="meta">' + esc(meta) + '</div>';
+  // masonry: each tile goes to the shorter column (the server sends each picture's height / width), so
+  // newest first reads across the rows and the tall template does not push the photos apart
+  var cols = ["", ""], hgt = [0, 0];
+  shown.forEach(function(it, i){ var c = hgt[1] < hgt[0] - 0.05 ? 1 : 0; cols[c] += tileHtml(it, i, isGallery); hgt[c] += (it.ratio || 1) + 0.06; });
+  h += '<div class="grid"><div class="col">' + cols[0] + '</div><div class="col">' + cols[1] + '</div></div>';
+  $("main").innerHTML = h;
+  bindTabs();
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(b){ b.onclick = function(){ state.filter = b.getAttribute("data-f"); render(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll(".tile"), function(t){
+    t.onclick = function(e){ if (e.target.closest(".dl")) return; openViewer(shown[+t.getAttribute("data-i")]); };
+  });
+  // 0.17.0 (user 10 Dec): Event gallery = one file at a time (no Download all); Your photos = Download all
+  // saves every shown file as its own file, one after another (no zip)
+  var a = $("allbtn");
+  if (isGallery) { a.hidden = true; return; }
+  a.href = "#";
+  a.textContent = "Download all (" + shown.length + ")";
+  a.onclick = function(e){ e.preventDefault(); downloadAll(shown.slice()); };
+  a.hidden = false;
+}
+
+var downloading = false;
+function downloadAll(list){
+  if (downloading || !list.length) return;
+  downloading = true;
+  var a = $("allbtn"), i = 0;
+  function next(){
+    if (i >= list.length) {
+      a.textContent = "Downloaded " + list.length + (list.length === 1 ? " file" : " files");
+      setTimeout(function(){ downloading = false; a.textContent = "Download all (" + shown.length + ")"; }, 2500);
+      return;
+    }
+    a.textContent = "Downloading " + (i + 1) + " of " + list.length + "…";
+    if (CLOUD) {
+      // Drive download links are on another site: a hidden frame saves each file without leaving the page
+      var f = document.createElement("iframe");
+      f.style.display = "none"; f.src = list[i].dl; document.body.appendChild(f);
+      setTimeout(function(fr){ return function(){ if (fr.parentNode) fr.parentNode.removeChild(fr); }; }(f), 60000);
+    } else {
+      var link = document.createElement("a");
+      link.href = list[i].dl; link.setAttribute("download", list[i].name); link.style.display = "none";
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+    i++;
+    setTimeout(next, 1200);   // a short gap: phones refuse many downloads started at the same moment
+  }
+  next();
+}
+
+function tabsHtml(on){
+  if (!on) return "";
+  return '<div class="tabs"><button data-t="mine" aria-pressed="' + (state.tab === "mine") + '">Your photos</button>' +
+    '<button data-t="gallery" aria-pressed="' + (state.tab === "gallery") + '">Event gallery</button></div>';
+}
+function renderTabsOnly(on){ if (on) { $("main").insertAdjacentHTML("afterbegin", tabsHtml(true)); bindTabs(); } }
+function bindTabs(){
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+    b.onclick = function(){ state.tab = b.getAttribute("data-t"); state.filter = "all"; render(); if (state.tab === "gallery") loadGallery(); window.scrollTo(0, 0); };
+  });
+}
+
+function openViewer(it){
+  var st = $("vstage");
+  st.innerHTML = it.kind === "video"
+    ? (it.embed ? '<iframe allow="autoplay; fullscreen" allowfullscreen src="' + esc(it.embed) + '"></iframe>'
+                : '<video controls playsinline autoplay src="' + esc(it.url) + '"></video>')
+    : '<img alt=""' + (CLOUD ? ' referrerpolicy="no-referrer"' : '') + ' src="' + esc(it.view || it.url) + '">';
+  $("vlabel").textContent = it.label;
+  $("vdl").href = it.dl;
+  $("vdl").textContent = it.kind === "video" ? "Download video" : "Download";
+  $("vhint").textContent = IOS ? (it.kind === "video" ? "iPhone: tap Download, then open it from Files and Save Video."
+                                  : "iPhone: press and hold the photo, then tap 'Save to Photos'.") : "";
+  $("viewer").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeViewer(){ $("viewer").classList.remove("open"); $("vstage").innerHTML = ""; document.body.style.overflow = ""; }
+$("vclose").onclick = closeViewer;
+$("viewer").onclick = function(e){ if (e.target === $("viewer") || e.target === $("vstage")) closeViewer(); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeViewer(); });
+
+function sig(list){ return JSON.stringify((list || []).map(function(it){ return [it.name, it.size]; })); }
+
+function loadSession(){
+  return api(sessionPath()).then(function(j){
+    if (j._status !== 200) { message("This link does not work", "Scan the QR code on the booth screen again.", false); return false; }
+    // the gallery switch is part of the signature: the operator may turn it on / off while the page is open
+    var s = sig(j.session.items) + "|gallery:" + !!j.gallery;
+    var first = !state.data;
+    state.data = j;
+    if (first) applyLook(j.look);
+    if (s !== state.sig || first) {
+      state.sig = s;
+      if (!j.gallery && state.tab === "gallery") { state.tab = "mine"; state.filter = "all"; state.gallery = null; state.gsig = ""; }
+      if (state.tab === "mine") show(j.session.items);
+    }
+    return true;
+  });
+}
+function galleryGone(){
+  // the operator switched the gallery off: back to the guest's own photos (session link) or a message
+  state.gallery = null; state.gsig = "";
+  if (BOOT.mode === "s") {
+    if (state.data) { state.data.gallery = false; delete state.data.galleryKey; }
+    state.sig = "";
+    if (state.tab === "gallery") { state.tab = "mine"; state.filter = "all"; window.scrollTo(0, 0); }
+    render();
+  }
+}
+function loadGallery(){
+  var key = BOOT.mode === "g" ? BOOT.k : (state.data && state.data.galleryKey);
+  if (!key) return Promise.resolve(false);
+  return api(galleryPath(key)).then(function(j){
+    if (j._status !== 200) {
+      if (j.look) applyLook(j.look);
+      if (BOOT.mode === "g") {
+        state.gallery = null; state.gsig = "";
+        message(j.error === "gallery_off" ? "The event gallery is switched off" : "This link does not work",
+          "Your own photos: scan the QR code on the booth screen after your photos are saved.", false);
+      } else { galleryGone(); }
+      return false;
+    }
+    var first = !state.gallery;
+    if (first && BOOT.mode === "g") applyLook(j.look);
+    var s = sig([].concat.apply([], (j.sessions || []).map(function(x){ return x.items; })));
+    state.gallery = j;
+    if ((s !== state.gsig || first) && state.tab === "gallery") { state.gsig = s; show([].concat.apply([], (j.sessions || []).map(function(x){ return x.items; }))); }
+    return true;
+  });
+}
+
+// Polling: Your photos every 5 s for the first 20 min (files still arriving), then every 30 s (so a
+// gallery switch still shows up); the gallery every 15 s; nothing while the page is hidden, and at once
+// when the guest comes back to it.
+// Cloud (0.17.1): gentler on the Google script: Your photos every 10 s for 15 min, then every 60 s; the
+// gallery every 30 s.
+var started = Date.now(), ticks = 0;
+function poll(force){
+  if (document.hidden) return;
+  ticks++;
+  if (state.tab === "gallery") {
+    if (force || ticks % (CLOUD ? 6 : 3) === 0) loadGallery().catch(function(){});
+  } else if (BOOT.mode === "s") {
+    var early = Date.now() - started < (CLOUD ? 15 : 20) * 60 * 1000;
+    if (force || (early && (!CLOUD || ticks % 2 === 0)) || ticks % (CLOUD ? 12 : 6) === 0) loadSession().catch(function(){});
+  }
+}
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) poll(true); });
+window.addEventListener("pageshow", function(e){ if (e.persisted) poll(true); });
+
+var NO_REACH = CLOUD ? ["Cannot load the photos", "Check your internet connection, then reload this page."]
+                     : ["Cannot reach the booth", "Check that your phone is on the booth Wi-Fi, then reload this page."];
+if (BOOT.mode === "s") {
+  loadSession().catch(function(){ message(NO_REACH[0], NO_REACH[1], false); });
+  setInterval(function(){ poll(false); }, 5000);
+} else if (BOOT.mode === "g") {
+  loadGallery().catch(function(){ message(NO_REACH[0], NO_REACH[1], false); });
+  setInterval(function(){ poll(false); }, 5000);
+} else {
+  message("Brainy Pics", "Scan the QR code on the booth screen to get your photos.", false);
+}
+})();
+</script>
+</body>
+</html>
